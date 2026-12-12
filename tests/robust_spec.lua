@@ -432,6 +432,13 @@ end)
 describe("xyno-guard :checkhealth", function()
   local function report()
     vim.cmd("silent checkhealth xyno_guard")
+    -- Neovim 0.13 runs the checks asynchronously and sets the filetype last
+    H.ok(
+      vim.wait(30000, function()
+        return vim.bo.filetype == "checkhealth"
+      end, 50),
+      "the :checkhealth report did not finish"
+    )
     local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
     vim.cmd("bwipeout!")
     return table.concat(lines, "\n")
